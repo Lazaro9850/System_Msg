@@ -1,56 +1,68 @@
 # System Msg
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-0B1120?logo=tailwindcss&logoColor=38BDF8)
+![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?logo=shadcnui&logoColor=white)
 
-Chat em tempo real entre abas do navegador, sem servidor e sem bibliotecas.
+Chat em tempo real entre abas do navegador, sem servidor.
 
-**[Testar agora](https://lazaro9850.github.io/System_Msg/)**: abra o link em duas abas, use um nome em cada uma e
-converse.
+**[Testar agora](https://lazaro9850.github.io/System_Msg/)**: abra o link, clique em **Abrir outra aba** e converse entre
+as duas.
 
-![Tela do chat com mensagens de dois usuários](docs/captura.png)
+![Tela do chat com mensagens de duas pessoas](docs/captura.png)
 
 ## Funcionalidades
 
 - Mensagens aparecem na hora nas outras abas, sem recarregar
-- Contador de abas online
-- Mensagens salvas no navegador, mesmo depois de fechar a página
-- Cada usuário só apaga a própria última mensagem; limpar tudo pede confirmação
-- Fundo quadriculado que acende por onde o mouse passa
-- Adaptado para celular e para quem prefere menos animações
+- Lista de quem está online e aviso de "digitando"
+- Cada aba é uma pessoa, com nome próprio e um rosto gerado para ela
+- Reações com emoji, sincronizadas entre as abas
+- Responder citando a mensagem, copiar e apagar pelo menu de cada balão
+- Seletor de emojis no campo de texto
+- Conversa salva no navegador, mesmo depois de fechar a página
+- Cada pessoa só apaga as próprias mensagens, e dá para desfazer
+- Limpar a conversa pede confirmação
+- Mensagens não lidas aparecem no título da aba
+- Tema claro e escuro, celular e uso completo pelo teclado
 
 ## Como funciona
 
 | Arquivo | Responsabilidade | Recurso do navegador |
 |---|---|---|
-| [`js/armazenamento.js`](js/armazenamento.js) | salvar, listar e apagar mensagens | `localStorage` e evento `storage` |
-| [`js/presenca.js`](js/presenca.js) | contar as abas online | `BroadcastChannel` |
-| [`js/malha.js`](js/malha.js) | fundo animado | CSS Grid e animações |
-| [`js/app.js`](js/app.js) | ligar a tela às outras partes | DOM |
+| [`src/lib/mensagens.ts`](src/lib/mensagens.ts) | salvar, listar, reagir, apagar e restaurar mensagens | `localStorage` e evento `storage` |
+| [`src/hooks/use-presenca.ts`](src/hooks/use-presenca.ts) | saber quem está online e quem está digitando | `BroadcastChannel` |
+| [`src/lib/identidade.ts`](src/lib/identidade.ts) | nome e rosto de cada aba | `sessionStorage` |
+| [`src/components/chat/`](src/components/chat) | partes da tela | |
 
 Quando uma aba grava uma mensagem no `localStorage`, o navegador dispara o evento `storage` nas demais, que atualizam a
-lista. As mensagens entram na página com `textContent`, então um HTML digitado por alguém aparece como texto e não é
-executado.
+lista. Os componentes de `src/components/ui` vêm do [shadcn/ui](https://ui.shadcn.com) (licença MIT), com cores e medidas
+adaptadas.
 
 ## Como executar
 
-Não há nada para instalar. Baixe o projeto e abra o `index.html` no navegador:
+Precisa do [Node.js](https://nodejs.org) 22.12 ou mais novo.
 
 ```bash
 git clone https://github.com/Lazaro9850/System_Msg.git
+cd System_Msg
+npm install
+npm run dev
 ```
+
+`npm run build` gera a versão final na pasta `dist`. A cada push na `main`, o
+[workflow de publicação](.github/workflows/deploy.yml) compila e envia o site para o GitHub Pages.
 
 ## Histórico
 
 O projeto nasceu como exercício escolar e usava um servidor PHP do professor. Quando esse servidor saiu do ar, o chat
-parou. Nesta versão, reescrevi o armazenamento para funcionar só no navegador e aproveitei para corrigir um problema da
-original, em que qualquer visitante podia apagar as mensagens de todos.
+parou. Reescrevi para funcionar só no navegador e corrigi um problema da versão original, em que qualquer visitante podia
+apagar as mensagens de todos.
 
 ## Limitações
 
 As mensagens ficam apenas no seu navegador: pessoas em computadores diferentes não conversam entre si. Para isso seria
-preciso um servidor, e o acesso aos dados está isolado em `armazenamento.js` para facilitar essa troca.
+preciso um servidor, e o acesso aos dados está isolado em `mensagens.ts` para facilitar essa troca.
 
 ## Autor
 
