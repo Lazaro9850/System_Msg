@@ -1,0 +1,150 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/martian-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-display: "Archivo Variable", system-ui, sans-serif;
+  --font-mono: "Martian Mono Variable", ui-monospace, monospace;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * Identidade: o site é um aparelho.
+ * Corpo cinza, teclas que afundam e laranja só na ação principal.
+ * O escuro com ciano, herdado do DeskDeck, existe apenas dentro da .tela.
+ */
+:root {
+  --background: #d9dbd6;
+  --foreground: #1b1d1c;
+  --card: #f2f3f0;
+  --card-foreground: #1b1d1c;
+  --popover: #f2f3f0;
+  --popover-foreground: #1b1d1c;
+  --primary: #ff5a1f;
+  --primary-foreground: #1b1d1c;
+  --secondary: #c8cbc5;
+  --secondary-foreground: #1b1d1c;
+  --muted: #cbcec8;
+  --muted-foreground: #474c49;
+  --accent: #cbcec8;
+  --accent-foreground: #1b1d1c;
+  --destructive: #a8231b;
+  --border: #b1b5ae;
+  --input: #858a83;
+  --ring: #1b1d1c;
+  --radius: 0.5rem;
+  --borda-tecla: #a4a8a1;
+  --borda-acao: #b53a0d;
+  --moldura: #1b1d1c;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #2a2e2d;
+  --foreground: #eceeea;
+  --card: #3a403e;
+  --card-foreground: #eceeea;
+  --popover: #333837;
+  --popover-foreground: #eceeea;
+  --primary: #ff6a33;
+  --primary-foreground: #1b1d1c;
+  --secondary: #444a48;
+  --secondary-foreground: #eceeea;
+  --muted: #3f4543;
+  --muted-foreground: #b4bbb6;
+  --accent: #454b49;
+  --accent-foreground: #eceeea;
+  --destructive: #ff9a8c;
+  --border: #505755;
+  --input: #7d8582;
+  --ring: #eceeea;
+  --borda-tecla: #1a1d1c;
+  --borda-acao: #a33a12;
+  --moldura: #111312;
+  color-scheme: dark;
+}
+
+.tela {
+  --background: #10201f;
+  --foreground: #e6f3f1;
+  --card: #1a312f;
+  --card-foreground: #e6f3f1;
+  --primary: #5fe3e8;
+  --primary-foreground: #0b1817;
+  --secondary: #1f3a38;
+  --secondary-foreground: #e6f3f1;
+  --muted: #1a312f;
+  --muted-foreground: #9bbab7;
+  --accent: #24423f;
+  --accent-foreground: #e6f3f1;
+  --destructive: #ffa294;
+  --border: #2d4d4a;
+  --ring: #5fe3e8;
+  color-scheme: dark;
+  color: var(--foreground);
+  background-color: var(--background);
+}
+
+/* Furos do alto-falante */
+@utility grade-som {
+  background-image: radial-gradient(
+    circle,
+    var(--moldura) 1.6px,
+    transparent 2px
+  );
+  background-size: 10px 10px;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
