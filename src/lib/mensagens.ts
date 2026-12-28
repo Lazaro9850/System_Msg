@@ -11,6 +11,10 @@ export type Mensagem = {
   nome: string
   texto: string
   enviadaEm: number
+  /** Trecho da mensagem que está sendo respondida. */
+  resposta?: { nome: string; texto: string }
+  /** Quem reagiu com cada emoji: { "👍": [ids] } */
+  reacoes?: Record<string, string[]>
 }
 
 const CHAVE = "system_msg:mensagens"
@@ -31,6 +35,29 @@ function valida(msg: unknown): msg is Mensagem {
   )
 }
 
+/** Descarta reações e respostas malformadas sem perder a mensagem. */
+function limparExtras(msg: Mensagem): Mensagem {
+  const { resposta, reacoes, ...base } = msg
+  const limpa: Mensagem = base
+  if (
+    typeof resposta?.nome === "string" &&
+    typeof resposta.texto === "string"
+  ) {
+    limpa.resposta = { nome: resposta.nome, texto: resposta.texto }
+  }
+  if (reacoes && typeof reacoes === "object") {
+    limpa.reacoes = Object.fromEntries(
+      Object.entries(reacoes).filter(
+        ([, ids]) =>
+          Array.isArray(ids) &&
+          ids.length > 0 &&
+          ids.every((id) => typeof id === "string")
+      )
+    )
+  }
+  return limpa
+}
+
 /** Devolve sempre a mesma lista enquanto nada mudar, como o React espera. */
 export function listar(): Mensagem[] {
   let texto: string | null
@@ -43,7 +70,9 @@ export function listar(): Mensagem[] {
     textoSalvo = texto
     try {
       const dados: unknown = JSON.parse(texto ?? "[]")
-      mensagens = Array.isArray(dados) ? dados.filter(valida) : []
+      mensagens = Array.isArray(dados)
+        ? dados.filter(valida).map(limparExtras)
+        : []
     } catch {
       mensagens = [] // dados corrompidos
     }
@@ -57,11 +86,29 @@ function salvar(novas: Mensagem[]) {
   ouvintes.forEach((avisar) => avisar())
 }
 
-export function adicionar(dados: Omit<Mensagem, "id" | "enviadaEm">) {
+export function adicionar(
+  dados: Omit<Mensagem, "id" | "enviadaEm" | "reacoes">
+) {
   salvar([
     ...listar(),
     { ...dados, id: crypto.randomUUID(), enviadaEm: Date.now() },
   ])
+}
+
+/** Põe a reação da pessoa na mensagem, ou tira se ela já tinha reagido. */
+export function reagir(id: string, emoji: string, autorId: string) {
+  salvar(
+    listar().map((msg) => {
+      if (msg.id !== id) return msg
+      const ids = msg.reacoes?.[emoji] ?? []
+      const novos = ids.includes(autorId)
+        ? ids.filter((outro) => outro !== autorId)
+        : [...ids, autorId]
+      const reacoes = { ...msg.reacoes, [emoji]: novos }
+      if (novos.length === 0) delete reacoes[emoji]
+      return { ...msg, reacoes }
+    })
+  )
 }
 
 export function remover(id: string) {

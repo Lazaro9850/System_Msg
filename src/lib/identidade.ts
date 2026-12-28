@@ -38,9 +38,9 @@ export function salvarPessoa({ id, nome }: Pessoa) {
   }
 }
 
-/** Cor fixa de cada pessoa, calculada a partir do id. */
-export function matiz(id: string) {
-  let soma = 0
-  for (const letra of id) soma = (soma * 31 + letra.charCodeAt(0)) % 360
+/** Número fixo de cada pessoa, calculado a partir do id: define o rosto dela. */
+export function semente(id: string) {
+  let soma = 7
+  for (const letra of id) soma = (soma * 31 + letra.charCodeAt(0)) >>> 0
   return soma
 }

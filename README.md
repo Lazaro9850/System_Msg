@@ -16,7 +16,10 @@ as duas.
 
 - Mensagens aparecem na hora nas outras abas, sem recarregar
 - Lista de quem está online e aviso de "digitando"
-- Cada aba é uma pessoa, com nome e cor próprios
+- Cada aba é uma pessoa, com nome próprio e um rosto gerado para ela
+- Reações com emoji, sincronizadas entre as abas
+- Responder citando a mensagem, copiar e apagar pelo menu de cada balão
+- Seletor de emojis no campo de texto
 - Conversa salva no navegador, mesmo depois de fechar a página
 - Cada pessoa só apaga as próprias mensagens, e dá para desfazer
 - Limpar a conversa pede confirmação
@@ -27,9 +30,9 @@ as duas.
 
 | Arquivo | Responsabilidade | Recurso do navegador |
 |---|---|---|
-| [`src/lib/mensagens.ts`](src/lib/mensagens.ts) | salvar, listar, apagar e restaurar mensagens | `localStorage` e evento `storage` |
+| [`src/lib/mensagens.ts`](src/lib/mensagens.ts) | salvar, listar, reagir, apagar e restaurar mensagens | `localStorage` e evento `storage` |
 | [`src/hooks/use-presenca.ts`](src/hooks/use-presenca.ts) | saber quem está online e quem está digitando | `BroadcastChannel` |
-| [`src/lib/identidade.ts`](src/lib/identidade.ts) | nome e cor de cada aba | `sessionStorage` |
+| [`src/lib/identidade.ts`](src/lib/identidade.ts) | nome e rosto de cada aba | `sessionStorage` |
 | [`src/components/chat/`](src/components/chat) | partes da tela | |
 
 Quando uma aba grava uma mensagem no `localStorage`, o navegador dispara o evento `storage` nas demais, que atualizam a

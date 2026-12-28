@@ -1,14 +1,22 @@
-import { BrowsersIcon, TrashIcon } from "@phosphor-icons/react"
+import { BrowserIcon } from "@hugeicons/core-free-icons"
 
-import { AvatarPessoa } from "@/components/chat/avatar-pessoa"
+import { AcoesMensagem, type Acoes } from "@/components/chat/acoes-mensagem"
 import { abrirOutraAba } from "@/components/chat/painel"
-import { Bubble, BubbleContent, BubbleGroup } from "@/components/ui/bubble"
+import { Rosto } from "@/components/chat/rosto"
+import { Icone } from "@/components/icone"
+import {
+  Bubble,
+  BubbleContent,
+  BubbleGroup,
+  BubbleReactions,
+} from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
 import {
   Empty,
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
+  EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Marker, MarkerContent } from "@/components/ui/marker"
@@ -26,7 +34,9 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller"
+import type { Pessoa } from "@/lib/identidade"
 import type { Mensagem } from "@/lib/mensagens"
+import { cn } from "@/lib/utils"
 
 const JUNTAR_ATE = 5 * 60 * 1000 // mensagens seguidas em até 5 min formam um grupo
 
@@ -69,23 +79,35 @@ const hora = (instante: number) =>
     minute: "2-digit",
   })
 
-function SemMensagens({ sozinho }: { sozinho: boolean }) {
+function SemMensagens({ eu, outros }: { eu: Pessoa; outros: Pessoa[] }) {
+  const sozinho = outros.length === 0
   return (
     <Empty>
       <EmptyHeader className="max-w-md gap-3">
-        <EmptyTitle className="text-3xl font-extrabold tracking-tight [font-stretch:115%]">
-          Linha aberta.
+        <EmptyMedia className="flex -space-x-5">
+          <Rosto id={eu.id} className="size-24 ring-8 ring-background" />
+          {sozinho ? (
+            <span className="size-24 rounded-full border-4 border-dashed border-input bg-background" />
+          ) : (
+            <Rosto
+              id={outros[0].id}
+              className="size-24 ring-8 ring-background"
+            />
+          )}
+        </EmptyMedia>
+        <EmptyTitle className="text-4xl font-extrabold tracking-tight">
+          {sozinho ? "Falta alguém aqui" : "Puxe assunto"}
         </EmptyTitle>
-        <EmptyDescription className="text-base">
+        <EmptyDescription className="text-lg">
           {sozinho
-            ? "Abra outra aba para ter com quem conversar. O que você escrever em uma aparece na outra."
-            : "Tem mais alguém aqui. Escreva a primeira mensagem."}
+            ? "Abra outra aba: ela entra na conversa como outra pessoa."
+            : `${outros[0].nome} já está na conversa. Escreva a primeira mensagem.`}
         </EmptyDescription>
       </EmptyHeader>
       {sozinho && (
         <EmptyContent>
-          <Button size="toque" onClick={abrirOutraAba}>
-            <BrowsersIcon />
+          <Button className="h-12 px-6 text-base" onClick={abrirOutraAba}>
+            <Icone icon={BrowserIcon} />
             Abrir outra aba
           </Button>
         </EmptyContent>
@@ -94,32 +116,89 @@ function SemMensagens({ sozinho }: { sozinho: boolean }) {
   )
 }
 
-type ConversaProps = {
-  mensagens: Mensagem[]
-  meuId: string
-  sozinho: boolean
-  aoApagar: (msg: Mensagem) => void
+type BalaoProps = Acoes & { msg: Mensagem; meuId: string }
+
+function Balao({ msg, meuId, ...acoes }: BalaoProps) {
+  const minha = msg.autorId === meuId
+  const reacoes = Object.entries(msg.reacoes ?? {})
+  return (
+    <div
+      className={cn(
+        "group/linha flex items-center gap-1",
+        minha && "flex-row-reverse",
+        reacoes.length > 0 && "mb-5"
+      )}
+    >
+      <Bubble align={minha ? "end" : "start"} variant="secondary">
+        <BubbleContent
+          className={cn(
+            "px-4 py-2.5 text-base whitespace-pre-wrap",
+            minha && "bg-(--minha)! text-(--minha-texto)!"
+          )}
+        >
+          {msg.resposta && (
+            <span
+              className={cn(
+                "mb-2 block rounded-xl px-3 py-2 text-sm",
+                minha ? "bg-black/10" : "bg-foreground/8"
+              )}
+            >
+              <strong className="block font-semibold">
+                {msg.resposta.nome}
+              </strong>
+              <span className="line-clamp-2">{msg.resposta.texto}</span>
+            </span>
+          )}
+          {msg.texto}
+        </BubbleContent>
+        {reacoes.length > 0 && (
+          <BubbleReactions
+            align={minha ? "end" : "start"}
+            className="gap-0 ring-background"
+          >
+            {reacoes.map(([emoji, ids]) => (
+              <Button
+                key={emoji}
+                variant="ghost"
+                aria-pressed={ids.includes(meuId)}
+                aria-label={`${emoji}, ${ids.length}. ${ids.includes(meuId) ? "Tirar" : "Pôr"} minha reação`}
+                className="h-7 gap-1 px-2 text-sm aria-pressed:bg-(--minha) aria-pressed:text-(--minha-texto)"
+                onClick={() => acoes.aoReagir(msg, emoji)}
+              >
+                {emoji}
+                {ids.length > 1 && (
+                  <span className="tabular-nums">{ids.length}</span>
+                )}
+              </Button>
+            ))}
+          </BubbleReactions>
+        )}
+      </Bubble>
+      <AcoesMensagem msg={msg} minha={minha} {...acoes} />
+    </div>
+  )
 }
 
-export function Conversa({
-  mensagens,
-  meuId,
-  sozinho,
-  aoApagar,
-}: ConversaProps) {
-  if (mensagens.length === 0) return <SemMensagens sozinho={sozinho} />
+type ConversaProps = Acoes & {
+  mensagens: Mensagem[]
+  eu: Pessoa
+  outros: Pessoa[]
+}
+
+export function Conversa({ mensagens, eu, outros, ...acoes }: ConversaProps) {
+  if (mensagens.length === 0) return <SemMensagens eu={eu} outros={outros} />
 
   return (
     <MessageScrollerProvider autoScroll defaultScrollPosition="end">
       <MessageScroller>
         <MessageScrollerViewport
           aria-label="Mensagens"
-          className="px-4 sm:px-6"
+          className="px-4 md:px-8"
         >
-          <MessageScrollerContent className="justify-end py-6">
+          <MessageScrollerContent className="mx-auto w-full max-w-4xl justify-end py-6">
             {agrupar(mensagens).map(({ mensagens: grupo, novoDia }) => {
               const primeira = grupo[0]
-              const minha = primeira.autorId === meuId
+              const minha = primeira.autorId === eu.id
               return (
                 <MessageScrollerItem
                   key={primeira.id}
@@ -135,53 +214,29 @@ export function Conversa({
                     </Marker>
                   )}
                   <Message align={minha ? "end" : "start"} className="gap-3">
-                    <MessageAvatar className="self-start rounded-md">
-                      <AvatarPessoa
-                        id={primeira.autorId}
-                        nome={primeira.nome}
-                      />
+                    <MessageAvatar>
+                      <Rosto id={primeira.autorId} className="size-10" />
                     </MessageAvatar>
                     <MessageContent>
-                      <MessageHeader className="gap-2 px-0 text-foreground">
-                        <strong className="truncate font-semibold">
+                      <MessageHeader className="gap-2 text-foreground">
+                        <strong className="truncate font-bold">
                           {primeira.nome}
                         </strong>
                         <time
                           dateTime={new Date(primeira.enviadaEm).toISOString()}
-                          className="font-mono text-xs text-muted-foreground"
+                          className="text-muted-foreground tabular-nums"
                         >
                           {hora(primeira.enviadaEm)}
                         </time>
                       </MessageHeader>
                       <BubbleGroup className="w-full gap-1.5">
                         {grupo.map((msg) => (
-                          <div
+                          <Balao
                             key={msg.id}
-                            className={
-                              "group/linha flex items-center gap-1 " +
-                              (minha ? "flex-row-reverse" : "")
-                            }
-                          >
-                            <Bubble
-                              align={minha ? "end" : "start"}
-                              variant={minha ? "default" : "secondary"}
-                            >
-                              <BubbleContent className="px-3.5 py-2.5 text-base whitespace-pre-wrap">
-                                {msg.texto}
-                              </BubbleContent>
-                            </Bubble>
-                            {minha && (
-                              <Button
-                                variant="ghost"
-                                size="icon-lg"
-                                aria-label={`Apagar mensagem: ${msg.texto.slice(0, 40)}`}
-                                className="text-muted-foreground transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/linha:opacity-100 pointer-fine:focus-visible:opacity-100"
-                                onClick={() => aoApagar(msg)}
-                              >
-                                <TrashIcon />
-                              </Button>
-                            )}
-                          </div>
+                            msg={msg}
+                            meuId={eu.id}
+                            {...acoes}
+                          />
                         ))}
                       </BubbleGroup>
                     </MessageContent>

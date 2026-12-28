@@ -1,18 +1,16 @@
 import { useCallback, useState, useSyncExternalStore } from "react"
-import { UsersThreeIcon } from "@phosphor-icons/react"
 
 import { CampoMensagem } from "@/components/chat/campo-mensagem"
 import { Conversa } from "@/components/chat/conversa"
 import { LimparConversa } from "@/components/chat/limpar-conversa"
-import { BotaoTema, Painel } from "@/components/chat/painel"
-import { Button } from "@/components/ui/button"
+import { Painel } from "@/components/chat/painel"
+import { Rosto } from "@/components/chat/rosto"
+import { AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar"
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar"
 import { toast } from "@/components/ui/toast"
 import { useNaoLidas } from "@/hooks/use-nao-lidas"
 import { usePresenca } from "@/hooks/use-presenca"
@@ -22,6 +20,7 @@ import {
   assinar,
   limpar,
   listar,
+  reagir,
   remover,
   restaurar,
   type Mensagem,
@@ -57,12 +56,10 @@ function avisarComDesfazer(titulo: string, removidas: Mensagem[]) {
   })
 }
 
-function Marca() {
-  return (
-    <h1 className="text-2xl font-extrabold tracking-tight [font-stretch:118%]">
-      System Msg
-    </h1>
-  )
+function resumo(outros: Pessoa[]) {
+  if (outros.length === 0) return "Só você"
+  if (outros.length === 1) return `Você e ${outros[0].nome}`
+  return `Você, ${outros[0].nome} e mais ${outros.length - 1}`
 }
 
 export default function App() {
@@ -75,122 +72,90 @@ export default function App() {
     salvarPessoa(pessoa)
     setEuEstado(pessoa)
   }, [])
+  const [respondendo, setRespondendo] = useState<Mensagem | null>(null)
 
   const mensagens = useSyncExternalStore(assinar, listar)
   const { outros, digitando, avisarDigitando } = usePresenca(eu, setEu)
   useNaoLidas(mensagens, eu.id)
 
-  const painel = (
-    <Painel
-      eu={eu}
-      outros={outros}
-      aoRenomear={(nome) => setEu({ ...eu, nome })}
-    />
-  )
+  function enviar(texto: string) {
+    const resposta = respondendo
+      ? { nome: respondendo.nome, texto: respondendo.texto.slice(0, 120) }
+      : undefined
+    const deuCerto = tentar(() =>
+      adicionar({ autorId: eu.id, nome: eu.nome, texto, resposta })
+    )
+    if (deuCerto) setRespondendo(null)
+    return deuCerto
+  }
 
   return (
-    <div className="mx-auto grid h-dvh max-w-[1400px] lg:grid-cols-[300px_minmax(0,1fr)]">
-      {/* Lateral do aparelho, só em telas grandes */}
-      <aside className="hidden flex-col gap-8 overflow-y-auto p-6 lg:flex">
-        <div className="flex items-center justify-between">
-          <Marca />
-          <BotaoTema />
-        </div>
-        <div aria-hidden="true" className="h-[60px] grade-som opacity-60" />
-        {painel}
-      </aside>
-
-      <main className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)_auto] gap-3 p-3 sm:p-4 lg:pl-0">
-        <header className="flex min-h-11 items-center justify-between gap-2">
-          <div className="lg:hidden">
-            <Marca />
+    <SidebarProvider
+      className="h-dvh min-h-0"
+      style={{ "--sidebar-width": "19rem" } as React.CSSProperties}
+    >
+      <Painel
+        eu={eu}
+        outros={outros}
+        aoRenomear={(nome) => setEu({ ...eu, nome })}
+      />
+      <SidebarInset className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto]">
+        <header className="flex h-16 items-center gap-2 border-b px-2 md:px-4">
+          <h1 className="sr-only">System Msg</h1>
+          <SidebarTrigger className="size-11" />
+          <AvatarGroup>
+            {[eu, ...outros].slice(0, 3).map((pessoa, indice) => (
+              <Rosto key={`${pessoa.id}-${indice}`} id={pessoa.id} />
+            ))}
+            {outros.length > 2 && (
+              <AvatarGroupCount>+{outros.length - 2}</AvatarGroupCount>
+            )}
+          </AvatarGroup>
+          <div className="min-w-0 flex-1 pl-1">
+            <p className="truncate leading-tight font-bold">{resumo(outros)}</p>
+            <p
+              role="status"
+              className="truncate text-sm leading-tight text-muted-foreground"
+            >
+              {digitando ? `${digitando} está digitando...` : ""}
+            </p>
           </div>
-          <p className="hidden font-semibold lg:block">Conversa</p>
-          <div className="flex items-center gap-2">
-            <div className="hidden sm:block">
-              {mensagens.length > 0 && (
-                <LimparConversa
-                  aoLimpar={() => {
-                    const apagadas = mensagens
-                    if (tentar(limpar))
-                      avisarComDesfazer("Conversa limpa", apagadas)
-                  }}
-                />
-              )}
-            </div>
-            <div className="flex gap-2 lg:hidden">
-              <BotaoTema />
-              <Sheet>
-                <SheetTrigger
-                  render={
-                    <Button
-                      variant="tecla"
-                      size="toque"
-                      aria-label={`Pessoas e nome, ${outros.length + 1} online`}
-                    />
-                  }
-                >
-                  <UsersThreeIcon className="size-5" />
-                  {outros.length + 1}
-                </SheetTrigger>
-                <SheetContent className="bg-background">
-                  <SheetHeader>
-                    <SheetTitle className="text-lg font-bold">
-                      Pessoas
-                    </SheetTitle>
-                  </SheetHeader>
-                  <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 pb-6">
-                    {painel}
-                    {mensagens.length > 0 && (
-                      <div className="sm:hidden">
-                        <LimparConversa
-                          aoLimpar={() => {
-                            const apagadas = mensagens
-                            if (tentar(limpar))
-                              avisarComDesfazer("Conversa limpa", apagadas)
-                          }}
-                        />
-                      </div>
-                    )}
-                  </div>
-                </SheetContent>
-              </Sheet>
-            </div>
-          </div>
-        </header>
-
-        <section
-          aria-label="Conversa"
-          className="tela relative flex min-h-0 flex-col overflow-hidden rounded-xl border-[6px] border-[var(--moldura)]"
-        >
-          <div className="flex min-h-0 flex-1 flex-col">
-            <Conversa
-              mensagens={mensagens}
-              meuId={eu.id}
-              sozinho={outros.length === 0}
-              aoApagar={(msg) => {
-                if (tentar(() => remover(msg.id)))
-                  avisarComDesfazer("Mensagem apagada", [msg])
+          {mensagens.length > 0 && (
+            <LimparConversa
+              aoLimpar={() => {
+                const apagadas = mensagens
+                if (tentar(limpar))
+                  avisarComDesfazer("Conversa limpa", apagadas)
               }}
             />
-          </div>
-          <p
-            role="status"
-            className="h-8 truncate px-4 text-sm text-muted-foreground sm:px-6"
-          >
-            {digitando && `${digitando} está digitando...`}
-          </p>
+          )}
+        </header>
+
+        <section aria-label="Conversa" className="flex min-h-0 flex-col">
+          <Conversa
+            mensagens={mensagens}
+            eu={eu}
+            outros={outros}
+            aoReagir={(msg, emoji) =>
+              tentar(() => reagir(msg.id, emoji, eu.id))
+            }
+            aoResponder={setRespondendo}
+            aoApagar={(msg) => {
+              if (tentar(() => remover(msg.id)))
+                avisarComDesfazer("Mensagem apagada", [msg])
+            }}
+          />
         </section>
 
-        <div className="pb-1.5 lg:pb-3">
+        <div className="px-3 pb-3 md:px-8 md:pb-5">
           <CampoMensagem
+            respondendo={respondendo}
+            aoCancelarResposta={() => setRespondendo(null)}
             avisarDigitando={avisarDigitando}
-            aoEnviar={(texto) =>
-              tentar(() => adicionar({ autorId: eu.id, nome: eu.nome, texto }))
-            }
+            aoEnviar={enviar}
           />
         </div>
-      </main>
-    </div>
+      </SidebarInset>
+    </SidebarProvider>
   )
 }

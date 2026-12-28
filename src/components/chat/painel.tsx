@@ -1,51 +1,27 @@
 import { useId, useState } from "react"
-import { BrowsersIcon, MoonIcon, SunIcon } from "@phosphor-icons/react"
+import { BrowserIcon, Moon02Icon, Sun03Icon } from "@hugeicons/core-free-icons"
 
-import { AvatarPessoa } from "@/components/chat/avatar-pessoa"
+import { Rosto } from "@/components/chat/rosto"
+import { Icone } from "@/components/icone"
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar"
 import { nomeVisitante, type Pessoa } from "@/lib/identidade"
 
 // noopener: a aba nova começa com o sessionStorage vazio, como outra pessoa.
 export function abrirOutraAba() {
   window.open(window.location.href, "_blank", "noopener")
-}
-
-export function BotaoTema() {
-  const { setTheme } = useTheme()
-  return (
-    <Button
-      variant="tecla"
-      size="icon-toque"
-      aria-label="Alternar tema claro e escuro"
-      onClick={() =>
-        setTheme(
-          document.documentElement.classList.contains("dark") ? "light" : "dark"
-        )
-      }
-    >
-      <MoonIcon className="dark:hidden" />
-      <SunIcon className="hidden dark:block" />
-    </Button>
-  )
-}
-
-/** Luz ligada ao estado real: ciano com alguém na linha, apagada sem ninguém. */
-export function Conexao({ outros }: { outros: Pessoa[] }) {
-  const ligada = outros.length > 0
-  return (
-    <p className="flex items-center gap-2.5 text-sm font-medium">
-      <span
-        aria-hidden="true"
-        className={
-          "size-3 rounded-full border-2 border-[var(--moldura)] " +
-          (ligada ? "bg-[#5fe3e8]" : "bg-transparent")
-        }
-      />
-      {ligada ? `${outros.length + 1} pessoas na linha` : "Só você na linha"}
-    </p>
-  )
 }
 
 type PainelProps = {
@@ -54,11 +30,11 @@ type PainelProps = {
   aoRenomear: (nome: string) => void
 }
 
-/** Nome, pessoas online e o convite para abrir outra aba. */
 export function Painel({ eu, outros, aoRenomear }: PainelProps) {
   const [rascunho, setRascunho] = useState(eu.nome)
   const [nomeAtual, setNomeAtual] = useState(eu.nome)
   const campoNome = useId()
+  const { setTheme } = useTheme()
 
   // O nome também muda de fora, quando a guia é duplicada.
   if (nomeAtual !== eu.nome) {
@@ -73,54 +49,95 @@ export function Painel({ eu, outros, aoRenomear }: PainelProps) {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-8">
-      <form
-        onSubmit={(evento) => {
-          evento.preventDefault()
-          confirmar()
-        }}
-      >
-        <label htmlFor={campoNome} className="mb-2 block text-sm font-medium">
-          Seu nome
-        </label>
-        <Input
-          id={campoNome}
-          value={rascunho}
-          maxLength={20}
-          autoComplete="off"
-          className="h-11 bg-card text-base font-medium"
-          onChange={(evento) => setRascunho(evento.target.value)}
-          onBlur={confirmar}
-        />
-      </form>
+    <Sidebar>
+      <aside aria-label="Pessoas" className="flex min-h-0 flex-1 flex-col">
+        <SidebarHeader className="gap-6 p-5">
+          <div className="flex items-center gap-2.5">
+            <img src="./icone.svg" alt="" className="size-9 rounded-xl" />
+            <p className="text-2xl font-extrabold tracking-tight">System Msg</p>
+          </div>
+          <form
+            className="flex items-center gap-3"
+            onSubmit={(evento) => {
+              evento.preventDefault()
+              confirmar()
+            }}
+          >
+            <Rosto id={eu.id} className="size-14" />
+            <div className="min-w-0 flex-1">
+              <label
+                htmlFor={campoNome}
+                className="mb-1 block text-sm font-medium"
+              >
+                Seu nome
+              </label>
+              <Input
+                id={campoNome}
+                value={rascunho}
+                maxLength={20}
+                autoComplete="off"
+                className="h-10 border-transparent bg-background text-base font-semibold"
+                onChange={(evento) => setRascunho(evento.target.value)}
+                onBlur={confirmar}
+              />
+            </div>
+          </form>
+        </SidebarHeader>
 
-      <section aria-label="Pessoas online">
-        <Conexao outros={outros} />
-        <ul className="mt-4 grid gap-3">
-          {[eu, ...outros].map((pessoa, indice) => (
-            <li
-              key={`${pessoa.id}-${indice}`}
-              className="flex min-w-0 items-center gap-3"
+        <SidebarContent>
+          <SidebarGroup className="px-5">
+            <SidebarGroupLabel className="h-auto px-0 pb-3 text-sm text-sidebar-foreground">
+              Na conversa: {outros.length + 1}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-3">
+                {[eu, ...outros].map((pessoa, indice) => (
+                  <SidebarMenuItem
+                    key={`${pessoa.id}-${indice}`}
+                    className="flex min-w-0 items-center gap-3"
+                  >
+                    <Rosto id={pessoa.id} className="size-9" />
+                    <span className="truncate text-base font-semibold">
+                      {pessoa.nome}
+                    </span>
+                    {indice === 0 && <span className="text-sm">você</span>}
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+
+        <SidebarFooter className="gap-3 p-5">
+          <p className="text-sm">
+            Cada aba é uma pessoa. As mensagens ficam só neste navegador.
+          </p>
+          <div className="flex gap-2">
+            <Button
+              className="h-11 flex-1 bg-sidebar-primary text-base text-sidebar-primary-foreground hover:bg-sidebar-primary/85"
+              onClick={abrirOutraAba}
             >
-              <AvatarPessoa {...pessoa} />
-              <span className="truncate font-medium">{pessoa.nome}</span>
-              {indice === 0 && (
-                <span className="text-sm text-muted-foreground">você</span>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <div className="mt-auto grid gap-4">
-        <p className="text-sm/relaxed text-muted-foreground">
-          Cada aba é uma pessoa. As mensagens ficam só neste navegador.
-        </p>
-        <Button variant="tecla" size="toque" onClick={abrirOutraAba}>
-          <BrowsersIcon />
-          Abrir outra aba
-        </Button>
-      </div>
-    </div>
+              <Icone icon={BrowserIcon} />
+              Abrir outra aba
+            </Button>
+            <Button
+              variant="ghost"
+              className="size-11 bg-sidebar-accent hover:bg-background"
+              aria-label="Alternar tema claro e escuro"
+              onClick={() =>
+                setTheme(
+                  document.documentElement.classList.contains("dark")
+                    ? "light"
+                    : "dark"
+                )
+              }
+            >
+              <Icone icon={Moon02Icon} className="dark:hidden" />
+              <Icone icon={Sun03Icon} className="hidden dark:block" />
+            </Button>
+          </div>
+        </SidebarFooter>
+      </aside>
+    </Sidebar>
   )
 }

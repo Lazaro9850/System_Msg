@@ -1,5 +1,7 @@
-import { BroomIcon } from "@phosphor-icons/react"
+import { useState } from "react"
+import { Delete02Icon } from "@hugeicons/core-free-icons"
 
+import { Icone } from "@/components/icone"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,19 +14,26 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { useState } from "react"
 
 export function LimparConversa({ aoLimpar }: { aoLimpar: () => void }) {
   const [aberto, setAberto] = useState(false)
   return (
     <AlertDialog open={aberto} onOpenChange={setAberto}>
-      <AlertDialogTrigger render={<Button variant="ghost" size="toque" />}>
-        <BroomIcon />
-        Limpar conversa
+      <AlertDialogTrigger
+        render={
+          <Button
+            variant="ghost"
+            className="h-11 px-3"
+            aria-label="Limpar conversa"
+          />
+        }
+      >
+        <Icone icon={Delete02Icon} className="size-5" />
+        <span className="hidden sm:inline">Limpar conversa</span>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-lg font-bold">
+          <AlertDialogTitle className="text-xl font-bold">
             Limpar a conversa?
           </AlertDialogTitle>
           <AlertDialogDescription className="text-base">
@@ -32,10 +41,12 @@ export function LimparConversa({ aoLimpar }: { aoLimpar: () => void }) {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel size="toque">Cancelar</AlertDialogCancel>
+          <AlertDialogCancel className="h-11 text-base">
+            Cancelar
+          </AlertDialogCancel>
           <AlertDialogAction
-            size="toque"
             variant="destructive"
+            className="h-11 text-base"
             onClick={() => {
               aoLimpar()
               setAberto(false)
