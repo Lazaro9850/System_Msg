@@ -6,27 +6,27 @@
 
 Chat em tempo real entre abas do navegador, sem servidor e sem bibliotecas.
 
-**[Testar agora](https://lazaro9850.github.io/System_Msg/)**: abra o link em duas abas, use um nome em cada uma e
-converse.
+**[Testar agora](https://lazaro9850.github.io/System_Msg/)**: abra o link, clique em **Abrir outra aba** e converse entre
+as duas.
 
 ![Tela do chat com mensagens de dois usuários](docs/captura.png)
 
 ## Funcionalidades
 
 - Mensagens aparecem na hora nas outras abas, sem recarregar
-- Contador de abas online
+- Lista de quem está online e aviso de "digitando"
+- Cada aba é uma pessoa, com nome e cor próprios
+- Mensagens seguidas da mesma pessoa aparecem agrupadas
 - Mensagens salvas no navegador, mesmo depois de fechar a página
 - Cada usuário só apaga a própria última mensagem; limpar tudo pede confirmação
-- Fundo quadriculado que acende por onde o mouse passa
-- Adaptado para celular e para quem prefere menos animações
+- Adaptado para celular e navegação por teclado
 
 ## Como funciona
 
 | Arquivo | Responsabilidade | Recurso do navegador |
 |---|---|---|
 | [`js/armazenamento.js`](js/armazenamento.js) | salvar, listar e apagar mensagens | `localStorage` e evento `storage` |
-| [`js/presenca.js`](js/presenca.js) | contar as abas online | `BroadcastChannel` |
-| [`js/malha.js`](js/malha.js) | fundo animado | CSS Grid e animações |
+| [`js/presenca.js`](js/presenca.js) | saber quem está online e quem está digitando | `BroadcastChannel` |
 | [`js/app.js`](js/app.js) | ligar a tela às outras partes | DOM |
 
 Quando uma aba grava uma mensagem no `localStorage`, o navegador dispara o evento `storage` nas demais, que atualizam a

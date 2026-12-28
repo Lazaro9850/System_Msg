@@ -3,50 +3,63 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Chat que funciona entre abas do navegador, sem servidor. Feito com HTML, CSS e JavaScript puro.">
-    <title>System Msg | Sistema de Mensagens</title>
+    <meta name="description" content="Chat em tempo real entre abas do navegador, sem servidor. Feito com HTML, CSS e JavaScript puro.">
+    <meta name="theme-color" content="#1d2659">
+    <title>System Msg</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 5h24v17H14l-7 6v-6H4z' fill='%23ffd23f'/></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- Malha quadriculada animada (decorativa) -->
-    <div id="malha" aria-hidden="true"></div>
+    <aside class="lateral">
+        <h1>System Msg</h1>
 
-    <main class="conteudo">
-        <header class="topo">
-            <h1>Sistema de Mensagens</h1>
-            <p id="usuarios_online" role="status">Conectando...</p>
-        </header>
+        <div class="campo">
+            <label for="input_user">Seu nome</label>
+            <input type="text" id="input_user" maxlength="20" autocomplete="off">
+        </div>
 
-        <p class="dica">Abra esta página em <strong>outra aba</strong>, use outro nome e converse em tempo real.</p>
-
-        <section aria-labelledby="titulo_mensagens">
-            <h2 id="titulo_mensagens">Mensagens</h2>
-            <ul id="lista_mensagens" aria-live="polite"></ul>
-            <p id="lista_vazia">Nenhuma mensagem ainda. Escreva a primeira!</p>
+        <section class="online" aria-labelledby="titulo_online">
+            <h2 id="titulo_online">Online agora</h2>
+            <ul id="lista_online"></ul>
         </section>
 
-        <form id="formulario" class="formulario">
-            <label for="input_user">Seu nome</label>
-            <input type="text" id="input_user" maxlength="20" autocomplete="nickname" placeholder="Digite seu usuário..." required>
+        <div class="convite">
+            <p>Cada aba é uma pessoa. Abra outra e converse com você mesmo.</p>
+            <button type="button" id="botao_nova_aba" class="botao">Abrir outra aba</button>
+        </div>
+    </aside>
 
-            <label for="input_mensagem">Mensagem</label>
-            <div class="mensagem-linha">
-                <input type="text" id="input_mensagem" maxlength="100" autocomplete="off" placeholder="Digite sua mensagem..." required>
-                <button type="submit">Enviar</button>
+    <main class="conversa">
+        <header class="barra">
+            <h2>Conversa</h2>
+            <div class="acoes">
+                <button type="button" id="botao_apagar" class="botao-texto">Apagar minha última</button>
+                <button type="button" id="botao_limpar" class="botao-texto perigo">Limpar tudo</button>
             </div>
-            <small id="contador_caracteres">0/100</small>
-            <p id="aviso" role="alert"></p>
+        </header>
 
-            <div class="botoes">
-                <button type="button" id="botao_apagar" class="secundario">Apagar minha última</button>
-                <button type="button" id="botao_limpar" class="perigo">Limpar tudo</button>
+        <div id="rolagem" class="rolagem" tabindex="0" role="region" aria-label="Mensagens">
+            <p id="lista_vazia" class="vazio">Ninguém falou nada ainda.<br>Escreva a primeira mensagem.</p>
+            <ol id="lista_mensagens" aria-live="polite"></ol>
+        </div>
+
+        <form id="formulario" class="escrever">
+            <p id="aviso" role="alert"></p>
+            <p id="digitando" aria-live="polite"></p>
+            <div class="linha">
+                <label for="input_mensagem" class="so-leitor">Mensagem</label>
+                <input type="text" id="input_mensagem" maxlength="100" autocomplete="off" placeholder="Mensagem">
+                <span id="contador_caracteres">0/100</span>
+                <button type="submit" class="botao">Enviar</button>
             </div>
         </form>
     </main>
 
     <script src="js/armazenamento.js"></script>
     <script src="js/presenca.js"></script>
-    <script src="js/malha.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>

@@ -1,10 +1,12 @@
 :root {
-    --verde: #21fa90;
-    --verde-escuro: #0c8346;
-    --fundo: #424651;
-    --claro: #e7ecef;
-    --texto: #122c34;
-    --vermelho: #ffb4ab;
+    --tinta: #1d2659;      /* azul da lateral e dos textos */
+    --tinta-suave: #5b638c;
+    --papel: #eef0f8;
+    --branco: #fff;
+    --linha: #d5d9ea;
+    --amarelo: #ffd23f;    /* o que é "meu": minhas mensagens e botões */
+    --perigo: #b3261e;
+    --raio: 14px;
 }
 
 * {
@@ -14,224 +16,324 @@
 }
 
 body {
-    min-height: 100vh;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    color: var(--texto);
-    background: var(--fundo);
-}
-
-/* ---------- Malha quadriculada ---------- */
-
-#malha {
-    position: fixed;
-    inset: 0;
     display: grid;
-    grid-auto-rows: 80px;
-    overflow: hidden;
-    pointer-events: none; /* não bloqueia os cliques */
-    z-index: 0;
+    grid-template-columns: 290px 1fr;
+    height: 100vh;
+    height: 100dvh;
+    font-family: "Onest", system-ui, sans-serif;
+    line-height: 1.45;
+    color: var(--tinta);
+    background: var(--papel);
 }
 
-.quadrado {
-    width: 80px;
-    height: 80px;
-    border: 1px solid transparent;
-    animation: pulse-borda 4s ease-in-out infinite;
-}
+ul, ol { list-style: none; }
 
-.quadrado.aceso {
-    background: var(--verde);
-    animation: apagar 2s forwards;
-}
+input, button { font: inherit; }
 
-/* ---------- Estrutura ---------- */
-
-.conteudo {
-    position: relative;
-    z-index: 1;
-    width: min(100%, 640px);
-    margin: 0 auto;
-    padding: 32px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.topo {
-    text-align: center;
-    color: var(--claro);
-}
-
-h1 {
-    font-size: 2rem;
-    margin-bottom: 6px;
-}
-
-h2 {
-    font-size: 1.25rem;
-    margin-bottom: 10px;
-    color: var(--claro);
-}
-
-#usuarios_online::before {
-    content: "";
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    margin-right: 8px;
-    border-radius: 50%;
-    background: var(--verde);
-}
-
-.dica {
-    text-align: center;
-    color: var(--claro);
-}
-
-/* ---------- Mensagens ---------- */
-
-#lista_mensagens {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    max-height: 45vh;
-    overflow-y: auto;
-}
-
-#lista_mensagens li {
-    align-self: flex-start;
-    max-width: 85%;
-    padding: 10px 14px;
-    background: var(--claro);
-    border-left: 5px solid var(--verde-escuro);
-    border-radius: 8px;
-    overflow-wrap: anywhere;
-}
-
-#lista_mensagens li.minha {
-    align-self: flex-end;
-    background: var(--verde);
-}
-
-#lista_mensagens time {
-    display: block;
-    font-size: 0.75rem;
-    text-align: right;
-}
-
-#lista_vazia {
-    padding: 24px;
-    text-align: center;
-    color: var(--claro);
-    border: 1px dashed var(--claro);
-    border-radius: 8px;
-}
-
-/* ---------- Formulário ---------- */
-
-.formulario {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 20px;
-    background: #2f333c;
-    border: 1px solid var(--verde-escuro);
-    border-radius: 12px;
-    color: var(--claro);
-}
-
-input[type="text"] {
-    width: 100%;
-    padding: 12px 15px;
-    font: inherit;
-    color: var(--texto);
-    background: #fff;
-    border: 2px solid var(--verde-escuro);
-    border-radius: 8px;
-    transition: box-shadow 0.3s ease;
-}
-
-input[type="text"]:focus {
-    outline: none;
-    border-color: var(--verde);
-    box-shadow: 0 0 12px 3px var(--verde);
-}
-
-.mensagem-linha {
-    display: flex;
-    gap: 10px;
-}
-
-#contador_caracteres {
-    text-align: right;
-}
-
-#aviso {
-    color: var(--vermelho);
-}
-
-#aviso:empty {
-    display: none;
-}
-
-.botoes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-button {
-    padding: 12px 20px;
-    font: inherit;
-    font-weight: 600;
-    color: var(--texto);
-    background: var(--verde);
-    border: 2px solid var(--verde);
-    border-radius: 8px;
-    cursor: pointer;
-    transition: transform 0.2s ease, filter 0.2s ease;
-}
-
-button:hover {
-    filter: brightness(1.1);
-    transform: translateY(-2px);
-}
-
-button:focus-visible {
-    outline: 3px solid #fff;
+:focus-visible {
+    outline: 3px solid #4d6bff;
     outline-offset: 2px;
 }
 
-button.secundario,
-button.perigo {
-    background: transparent;
-    color: var(--claro);
+.so-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
 }
 
-button.perigo {
-    border-color: var(--vermelho);
+/* ---------- Botões ---------- */
+
+.botao {
+    padding: 11px 18px;
+    font-weight: 700;
+    color: var(--tinta);
+    background: var(--amarelo);
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
 }
 
-/* ---------- Animações ---------- */
+.botao:hover { background: #ffdf73; }
+.botao:active { transform: translateY(1px); }
 
-@keyframes apagar {
-    to { background-color: transparent; opacity: 0; }
+.botao-texto {
+    padding: 8px 10px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--tinta-suave);
+    background: none;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
 }
 
-@keyframes pulse-borda {
-    0%, 40%, 60%, 100% { border-color: transparent; }
-    50% { border-color: var(--verde); }
+.botao-texto:hover {
+    color: var(--tinta);
+    background: var(--papel);
 }
 
-@media (max-width: 480px) {
-    .mensagem-linha,
-    .botoes {
-        flex-direction: column;
+.botao-texto.perigo:hover {
+    color: var(--perigo);
+    background: #fbeceb;
+}
+
+/* ---------- Lateral ---------- */
+
+.lateral {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 24px;
+    overflow-y: auto;
+    color: var(--branco);
+    background: var(--tinta);
+}
+
+.lateral h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.lateral h2,
+.campo label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #b9c0e6;
+}
+
+.campo input {
+    width: 100%;
+    padding: 10px 12px;
+    font-weight: 500;
+    color: var(--branco);
+    background: #2c3672;
+    border: 1px solid #4a5598;
+    border-radius: 10px;
+}
+
+.online ul {
+    display: grid;
+    gap: 10px;
+}
+
+.online li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.online .nome {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.voce {
+    font-size: 0.875rem;
+    color: #b9c0e6;
+}
+
+.convite {
+    display: grid;
+    gap: 14px;
+    margin-top: auto;
+    font-size: 0.9375rem;
+    color: #dfe3f7;
+}
+
+.avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: hsl(var(--matiz) 60% 22%);
+    background: hsl(var(--matiz) 75% 83%);
+    border-radius: 50%;
+}
+
+/* ---------- Conversa ---------- */
+
+.conversa {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    min-height: 0;
+}
+
+.barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 28px;
+    background: var(--branco);
+    border-bottom: 1px solid var(--linha);
+}
+
+.barra h2 { font-size: 1.0625rem; }
+
+.rolagem {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 28px;
+    overflow-y: auto;
+}
+
+/* Empurra as mensagens para perto do campo de escrever. */
+#lista_mensagens { margin-top: auto; }
+
+.vazio {
+    margin: auto;
+    text-align: center;
+    color: var(--tinta-suave);
+}
+
+.vazio[hidden] { display: none; }
+
+.mensagem {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 22px;
+}
+
+.mensagem:first-child { margin-top: 0; }
+.mensagem.continua { margin-top: 4px; }
+.mensagem.minha { align-items: flex-end; }
+
+.autor {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 0.9375rem;
+}
+
+.autor time {
+    font-size: 0.8125rem;
+    color: var(--tinta-suave);
+}
+
+.minha .autor { flex-direction: row-reverse; }
+
+.balao {
+    max-width: min(80%, 520px);
+    padding: 10px 15px;
+    overflow-wrap: anywhere;
+    background: var(--branco);
+    border-radius: 4px var(--raio) var(--raio) var(--raio);
+}
+
+.minha .balao {
+    background: var(--amarelo);
+    border-radius: var(--raio) 4px var(--raio) var(--raio);
+}
+
+.continua .balao { border-radius: var(--raio); }
+
+/* ---------- Escrever ---------- */
+
+.escrever { padding: 0 28px 24px; }
+
+#digitando {
+    min-height: 1.8em;
+    font-size: 0.875rem;
+    color: var(--tinta-suave);
+}
+
+#aviso {
+    font-size: 0.875rem;
+    color: var(--perigo);
+}
+
+.linha {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px;
+    background: var(--branco);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+}
+
+.linha:focus-within {
+    border-color: #4d6bff;
+    box-shadow: 0 0 0 3px #4d6bff33;
+}
+
+.linha input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    color: inherit;
+    background: none;
+    border: 0;
+    outline: 0;
+}
+
+.linha input::placeholder { color: var(--tinta-suave); }
+
+#contador_caracteres {
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--tinta-suave);
+}
+
+/* ---------- Celular ---------- */
+
+@media (max-width: 760px) {
+    body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
     }
-}
 
-@media (prefers-reduced-motion: reduce) {
-    .quadrado { animation: none; }
-    button { transition: none; }
+    .lateral {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: end;
+        gap: 12px 16px;
+        padding: 14px 16px;
+    }
+
+    .lateral h1 {
+        align-self: center;
+        font-size: 1.25rem;
+    }
+
+    .campo label { margin-bottom: 4px; }
+
+    .online h2, .online .nome, .voce, .convite p { display: none; }
+
+    .online ul {
+        display: flex;
+        gap: 0;
+    }
+
+    .online .avatar {
+        margin-right: -6px;
+        border: 2px solid var(--tinta);
+        box-sizing: content-box;
+    }
+
+    .convite { margin: 0; }
+    .convite .botao { padding: 9px 12px; }
+
+    .barra { padding: 6px 16px; }
+    .barra h2 { display: none; }
+    .acoes { display: flex; justify-content: space-between; width: 100%; }
+    .rolagem { padding: 16px; }
+    .escrever { padding: 0 12px 12px; }
+
+    /* iOS dá zoom em campos com letra menor que 16px. */
+    input { font-size: 16px; }
 }
