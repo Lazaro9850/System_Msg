@@ -19,7 +19,8 @@ as duas.
 - Cada aba é uma pessoa, com nome próprio e um rosto gerado para ela
 - Reações com emoji, sincronizadas entre as abas
 - Responder citando a mensagem, copiar e apagar pelo menu de cada balão
-- Seletor de emojis no campo de texto
+- Seletor de emojis no campo de texto, e mensagens só de emojis aparecem grandes
+- Endereços da web viram links
 - Conversa salva no navegador, mesmo depois de fechar a página
 - Cada pessoa só apaga as próprias mensagens, e dá para desfazer
 - Limpar a conversa pede confirmação
@@ -50,8 +51,15 @@ npm install
 npm run dev
 ```
 
+Os testes abrem várias abas no Chrome ou no Edge instalado e conversam de verdade entre elas:
+
+```bash
+npm run build
+npm test
+```
+
 `npm run build` gera a versão final na pasta `dist`. A cada push na `main`, o
-[workflow de publicação](.github/workflows/deploy.yml) compila e envia o site para o GitHub Pages.
+[workflow de publicação](.github/workflows/deploy.yml) compila, testa e envia o site para o GitHub Pages.
 
 ## Histórico
 

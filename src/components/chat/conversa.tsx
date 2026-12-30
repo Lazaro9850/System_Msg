@@ -3,6 +3,7 @@ import { BrowserIcon } from "@hugeicons/core-free-icons"
 import { AcoesMensagem, type Acoes } from "@/components/chat/acoes-mensagem"
 import { abrirOutraAba } from "@/components/chat/painel"
 import { Rosto } from "@/components/chat/rosto"
+import { Texto } from "@/components/chat/texto"
 import { Icone } from "@/components/icone"
 import {
   Bubble,
@@ -34,6 +35,7 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller"
+import { soEmojis } from "@/lib/emojis"
 import type { Pessoa } from "@/lib/identidade"
 import type { Mensagem } from "@/lib/mensagens"
 import { cn } from "@/lib/utils"
@@ -121,6 +123,7 @@ type BalaoProps = Acoes & { msg: Mensagem; meuId: string }
 function Balao({ msg, meuId, ...acoes }: BalaoProps) {
   const minha = msg.autorId === meuId
   const reacoes = Object.entries(msg.reacoes ?? {})
+  const grande = !msg.resposta && soEmojis(msg.texto)
   return (
     <div
       className={cn(
@@ -133,7 +136,8 @@ function Balao({ msg, meuId, ...acoes }: BalaoProps) {
         <BubbleContent
           className={cn(
             "px-4 py-2.5 text-base whitespace-pre-wrap",
-            minha && "bg-(--minha)! text-(--minha-texto)!"
+            minha && "bg-(--minha)! text-(--minha-texto)!",
+            grande && "bg-transparent! px-1 py-0 text-5xl/tight"
           )}
         >
           {msg.resposta && (
@@ -149,7 +153,7 @@ function Balao({ msg, meuId, ...acoes }: BalaoProps) {
               <span className="line-clamp-2">{msg.resposta.texto}</span>
             </span>
           )}
-          {msg.texto}
+          <Texto>{msg.texto}</Texto>
         </BubbleContent>
         {reacoes.length > 0 && (
           <BubbleReactions

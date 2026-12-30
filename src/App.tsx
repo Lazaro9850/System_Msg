@@ -62,6 +62,13 @@ function resumo(outros: Pessoa[]) {
   return `Você, ${outros[0].nome} e mais ${outros.length - 1}`
 }
 
+function avisoDigitando(nomes: string[]) {
+  if (nomes.length === 0) return ""
+  if (nomes.length === 1) return `${nomes[0]} está digitando...`
+  if (nomes.length === 2) return `${nomes.join(" e ")} estão digitando...`
+  return `${nomes.length} pessoas estão digitando...`
+}
+
 export default function App() {
   const [eu, setEuEstado] = useState<Pessoa>(() => {
     const pessoa = carregarPessoa()
@@ -99,7 +106,7 @@ export default function App() {
         outros={outros}
         aoRenomear={(nome) => setEu({ ...eu, nome })}
       />
-      <SidebarInset className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto]">
+      <SidebarInset className="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto]">
         <header className="flex h-16 items-center gap-2 border-b px-2 md:px-4">
           <h1 className="sr-only">System Msg</h1>
           <SidebarTrigger className="size-11" />
@@ -117,7 +124,7 @@ export default function App() {
               role="status"
               className="truncate text-sm leading-tight text-muted-foreground"
             >
-              {digitando ? `${digitando} está digitando...` : ""}
+              {avisoDigitando(digitando)}
             </p>
           </div>
           {mensagens.length > 0 && (
